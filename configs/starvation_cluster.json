@@ -1,0 +1,10 @@
+{
+  "nodes": [
+    {
+      "id": "compute-node",
+      "cpu": 8,
+      "gpu_memory": 8,
+      "type": "balanced"
+    }
+  ]
+}

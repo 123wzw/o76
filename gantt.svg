@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="250" viewBox="0 0 900 250">
+<style>
+  .gantt-bg { fill: #f8f9fa; }
+  .gantt-bar { rx: 4; ry: 4; cursor: pointer; }
+  .gantt-bar:hover { opacity: 0.8; }
+  .gantt-label { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #333; }
+  .gantt-title { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; font-weight: bold; fill: #212529; }
+  .gantt-axis { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: #868e96; }
+  .gantt-grid { stroke: #e9ecef; stroke-width: 1; }
+  .gantt-bar-text { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: white; pointer-events: none; }
+</style>
+<rect class="gantt-bg" x="0" y="0" width="900" height="250" rx="8"/>
+<text class="gantt-title" x="120" y="30">Scheduling Gantt Chart (Makespan: 70.0)</text>
+<line class="gantt-grid" x1="120.0" y1="50" x2="120.0" y2="210"/>
+<text class="gantt-axis" x="120.0" y="42" text-anchor="middle">0.0</text>
+<line class="gantt-grid" x1="195.0" y1="50" x2="195.0" y2="210"/>
+<text class="gantt-axis" x="195.0" y="42" text-anchor="middle">7.0</text>
+<line class="gantt-grid" x1="270.0" y1="50" x2="270.0" y2="210"/>
+<text class="gantt-axis" x="270.0" y="42" text-anchor="middle">14.0</text>
+<line class="gantt-grid" x1="345.0" y1="50" x2="345.0" y2="210"/>
+<text class="gantt-axis" x="345.0" y="42" text-anchor="middle">21.0</text>
+<line class="gantt-grid" x1="420.0" y1="50" x2="420.0" y2="210"/>
+<text class="gantt-axis" x="420.0" y="42" text-anchor="middle">28.0</text>
+<line class="gantt-grid" x1="495.0" y1="50" x2="495.0" y2="210"/>
+<text class="gantt-axis" x="495.0" y="42" text-anchor="middle">35.0</text>
+<line class="gantt-grid" x1="570.0" y1="50" x2="570.0" y2="210"/>
+<text class="gantt-axis" x="570.0" y="42" text-anchor="middle">42.0</text>
+<line class="gantt-grid" x1="645.0" y1="50" x2="645.0" y2="210"/>
+<text class="gantt-axis" x="645.0" y="42" text-anchor="middle">49.0</text>
+<line class="gantt-grid" x1="720.0" y1="50" x2="720.0" y2="210"/>
+<text class="gantt-axis" x="720.0" y="42" text-anchor="middle">56.0</text>
+<line class="gantt-grid" x1="795.0" y1="50" x2="795.0" y2="210"/>
+<text class="gantt-axis" x="795.0" y="42" text-anchor="middle">63.0</text>
+<line class="gantt-grid" x1="870.0" y1="50" x2="870.0" y2="210"/>
+<text class="gantt-axis" x="870.0" y="42" text-anchor="middle">70.0</text>
+<text class="gantt-label" x="110" y="70.0" text-anchor="end">balanced-node-C</text>
+<rect class="gantt-bar" x="227.1" y="50" width="171.4" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>sim-run-1 | balanced-node-C | [10.0-26.0] | CPU:16.0 GPU:10.0</title>
+</rect>
+<text class="gantt-bar-text" x="312.9" y="69.0" text-anchor="middle">sim-run-1</text>
+<rect class="gantt-bar" x="355.7" y="50" width="64.3" height="32" fill="#F28E2B" stroke="#8ecae6" stroke-width="2">
+  <title>batch-process-2 | balanced-node-C | [22.0-28.0] | CPU:16.0 GPU:8.0</title>
+</rect>
+<text class="gantt-bar-text" x="387.9" y="69.0" text-anchor="middle">batch-pr..</text>
+<rect class="gantt-bar" x="387.9" y="50" width="160.7" height="32" fill="#9C755F" stroke="#fb8500" stroke-width="2">
+  <title>llm-train-2 | balanced-node-C | [25.0-40.0] | CPU:8.0 GPU:35.0</title>
+</rect>
+<text class="gantt-bar-text" x="468.2" y="69.0" text-anchor="middle">llm-trai..</text>
+<rect class="gantt-bar" x="548.6" y="50" width="171.4" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>sim-run-1 | balanced-node-C | [40.0-56.0] | CPU:16.0 GPU:10.0</title>
+</rect>
+<text class="gantt-bar-text" x="634.3" y="69.0" text-anchor="middle">sim-run-1</text>
+<rect class="gantt-bar" x="548.6" y="50" width="64.3" height="32" fill="#F28E2B" stroke="#8ecae6" stroke-width="2">
+  <title>batch-process-2 | balanced-node-C | [40.0-46.0] | CPU:16.0 GPU:8.0</title>
+</rect>
+<text class="gantt-bar-text" x="580.7" y="69.0" text-anchor="middle">batch-pr..</text>
+<text class="gantt-label" x="110" y="110.0" text-anchor="end">cpu-node-B</text>
+<rect class="gantt-bar" x="120.0" y="90" width="107.1" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>data-etl-1 | cpu-node-B | [0.0-10.0] | CPU:32.0 GPU:2.0</title>
+</rect>
+<text class="gantt-bar-text" x="173.6" y="109.0" text-anchor="middle">data-etl-1</text>
+<rect class="gantt-bar" x="227.1" y="90" width="128.6" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>batch-process-1 | cpu-node-B | [10.0-22.0] | CPU:48.0 GPU:4.0</title>
+</rect>
+<text class="gantt-bar-text" x="291.4" y="109.0" text-anchor="middle">batch-pr..</text>
+<rect class="gantt-bar" x="355.7" y="90" width="85.7" height="32" fill="#76B7B2" stroke="#8ecae6" stroke-width="2">
+  <title>data-etl-2 | cpu-node-B | [22.0-30.0] | CPU:24.0 GPU:1.0</title>
+</rect>
+<text class="gantt-bar-text" x="398.6" y="109.0" text-anchor="middle">data-etl-2</text>
+<rect class="gantt-bar" x="387.9" y="90" width="75.0" height="32" fill="#59A14F" stroke="#8ecae6" stroke-width="2">
+  <title>web-scrape-1 | cpu-node-B | [25.0-32.0] | CPU:20.0 GPU:0.0</title>
+</rect>
+<text class="gantt-bar-text" x="425.4" y="109.0" text-anchor="middle">web-scra..</text>
+<rect class="gantt-bar" x="441.4" y="90" width="53.6" height="32" fill="#BAB0AC" stroke="#8ecae6" stroke-width="2">
+  <title>log-analyze-1 | cpu-node-B | [30.0-35.0] | CPU:40.0 GPU:0.0</title>
+</rect>
+<text class="gantt-bar-text" x="468.2" y="109.0" text-anchor="middle">log-anal..</text>
+<text class="gantt-label" x="110" y="150.0" text-anchor="end">gpu-node-A-0</text>
+<rect class="gantt-bar" x="120.0" y="130" width="214.3" height="32" fill="#FF9DA7" stroke="#d62828" stroke-width="2">
+  <title>llm-train-1 | gpu-node-A-0 | [0.0-20.0] | CPU:8.0 GPU:40.0</title>
+</rect>
+<text class="gantt-bar-text" x="227.1" y="149.0" text-anchor="middle">llm-trai..</text>
+<rect class="gantt-bar" x="120.0" y="130" width="267.9" height="32" fill="#EDC948" stroke="#fb8500" stroke-width="2">
+  <title>infer-service-1 | gpu-node-A-0 | [0.0-25.0] | CPU:4.0 GPU:20.0</title>
+</rect>
+<text class="gantt-bar-text" x="253.9" y="149.0" text-anchor="middle">infer-se..</text>
+<rect class="gantt-bar" x="334.3" y="130" width="375.0" height="32" fill="#59A14F" stroke="#d62828" stroke-width="2">
+  <title>fine-tune-1 | gpu-node-A-0 | [20.0-55.0] | CPU:10.0 GPU:50.0</title>
+</rect>
+<text class="gantt-bar-text" x="521.8" y="149.0" text-anchor="middle">fine-tun..</text>
+<rect class="gantt-bar" x="387.9" y="130" width="150.0" height="32" fill="#F28E2B" stroke="#8ecae6" stroke-width="2">
+  <title>model-distill-2 | gpu-node-A-0 | [25.0-39.0] | CPU:6.0 GPU:20.0</title>
+</rect>
+<text class="gantt-bar-text" x="462.9" y="149.0" text-anchor="middle">model-di..</text>
+<text class="gantt-label" x="110" y="190.0" text-anchor="end">gpu-node-A-1</text>
+<rect class="gantt-bar" x="227.1" y="170" width="235.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-1 | gpu-node-A-1 | [10.0-32.0] | CPU:8.0 GPU:25.0</title>
+</rect>
+<text class="gantt-bar-text" x="345.0" y="189.0" text-anchor="middle">model-di..</text>
+<rect class="gantt-bar" x="355.7" y="170" width="192.9" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>infer-service-2 | gpu-node-A-1 | [22.0-40.0] | CPU:4.0 GPU:15.0</title>
+</rect>
+<text class="gantt-bar-text" x="452.1" y="189.0" text-anchor="middle">infer-se..</text>
+<rect class="gantt-bar" x="548.6" y="170" width="321.4" height="32" fill="#76B7B2" stroke="#fb8500" stroke-width="2">
+  <title>video-render-1 | gpu-node-A-1 | [40.0-70.0] | CPU:12.0 GPU:30.0</title>
+</rect>
+<text class="gantt-bar-text" x="709.3" y="189.0" text-anchor="middle">video-re..</text>
+</svg>

@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heterogeneous Resource Scheduling Report</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f0f2f5; color: #212529; padding: 20px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 24px; margin-bottom: 8px; color: #1a1a2e; }
+  h2 { font-size: 18px; margin: 24px 0 12px; color: #16213e; border-bottom: 2px solid #0f3460; padding-bottom: 4px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+  .metric-card { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .metric-card .label { font-size: 12px; color: #868e96; text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric-card .value { font-size: 28px; font-weight: 700; color: #1a1a2e; margin-top: 4px; }
+  .metric-card.warning { border-left: 4px solid #ff9800; }
+  .metric-card.danger { border-left: 4px solid #f44336; }
+  .metric-card.success { border-left: 4px solid #4caf50; }
+  .chart-container { background: white; border-radius: 8px; padding: 20px; margin: 12px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow-x: auto; }
+  .chart-container svg { width: 100%; height: auto; }
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  .summary-table thead { background: #1a1a2e; color: white; }
+  .summary-table th, .summary-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #e9ecef; }
+  .summary-table tbody tr:nth-child(even) { background: #f8f9fa; }
+  .summary-table tbody tr:hover { background: #e9ecef; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .legend-color { width: 16px; height: 16px; border-radius: 3px; }
+  .legend-stripe { width: 16px; height: 16px; background: repeating-linear-gradient(45deg, #f44336, #f44336 4px, transparent 4px, transparent 8px); border-radius: 3px; }
+  .legend-purple { width: 16px; height: 16px; border: 3px solid #9c27b0; border-radius: 3px; }
+  .info-box { background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px; padding: 12px 16px; margin: 12px 0; font-size: 13px; }
+  .info-box.preempted { background: #f8d7da; border-color: #f5c6cb; }
+  .info-box.chaos { background: #fff3cd; border-color: #ff9800; }
+  .info-box.migration { background: #f3e5f5; border-color: #9c27b0; }
+  .chaos-banner { background: linear-gradient(135deg, #f44336 0%, #ff9800 100%); color: white; padding: 10px 16px; border-radius: 6px; margin: 12px 0; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Heterogeneous Resource Scheduling Report [WITH CHAOS INJECTION]</h1>
+  <p style="color:#868e96;">Improved DRF Algorithm - Scheduling Simulation Result</p>
+
+  <div class='chaos-banner'>⚠ CHAOS INJECTION ACTIVE - Node failures simulated during scheduling</div>
+
+  <h2>Overall Metrics</h2>
+  <div class="metrics">
+    <div class="metric-card"><div class="label">Makespan</div><div class="value">65.0</div></div>
+    <div class="metric-card"><div class="label">Avg CPU Utilization</div><div class="value">60.1%</div></div>
+    <div class="metric-card"><div class="label">Avg GPU Utilization</div><div class="value">96.0%</div></div>
+    <div class="metric-card"><div class="label">Scheduled Tasks</div><div class="value">39</div></div>
+    <div class="metric-card"><div class="label">Preempted Tasks</div><div class="value">9</div></div>
+    <div class="metric-card"><div class="label">Unscheduled Tasks</div><div class="value">0</div></div>
+    <div class="metric-card warning"><div class="label">Failed Nodes</div><div class="value">2</div></div>
+    <div class="metric-card success"><div class="label">Task Migrations</div><div class="value">3</div></div>
+    <div class="metric-card danger"><div class="label">Tasks Lost</div><div class="value">0</div></div>
+    <div class="metric-card warning"><div class="label">Total Downtime</div><div class="value">25.0</div></div>
+  </div>
+
+  <h2>Legend</h2>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-color" style="background:#8ecae6"></div>Priority: LOW</div>
+    <div class="legend-item"><div class="legend-color" style="background:#219ebc"></div>Priority: MEDIUM</div>
+    <div class="legend-item"><div class="legend-color" style="background:#fb8500"></div>Priority: HIGH</div>
+    <div class="legend-item"><div class="legend-color" style="background:#d62828"></div>Priority: CRITICAL</div>
+    <div class="legend-item"><div class="legend-stripe"></div>Interrupted by Failure</div>
+    <div class="legend-item"><div class="legend-purple"></div>Migrated Task</div>
+    <div class="legend-item"><div class="legend-color" style="background:#f44336; opacity:0.15; border:2px dashed #f44336;"></div>Node Down Period</div>
+  </div>
+
+  <h2>Scheduling Gantt Chart</h2>
+  <div class="chart-container">
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="250" viewBox="0 0 900 250">
+<style>
+  .gantt-bg { fill: #f8f9fa; }
+  .gantt-bar { rx: 4; ry: 4; cursor: pointer; }
+  .gantt-bar:hover { opacity: 0.8; }
+  .gantt-bar.interrupted { stroke-dasharray: 4 2; }
+  .gantt-bar.migrated { stroke: #9c27b0 !important; stroke-width: 3 !important; }
+  .gantt-failure-zone { fill: #f44336; fill-opacity: 0.15; stroke: #f44336; stroke-width: 2; stroke-dasharray: 4 2; }
+  .gantt-failure-marker { fill: #f44336; }
+  .gantt-label { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #333; }
+  .gantt-label.failed { fill: #f44336; font-weight: bold; }
+  .gantt-title { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; font-weight: bold; fill: #212529; }
+  .gantt-axis { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: #868e96; }
+  .gantt-grid { stroke: #e9ecef; stroke-width: 1; }
+  .gantt-bar-text { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: white; pointer-events: none; }
+</style>
+<rect class="gantt-bg" x="0" y="0" width="900" height="250" rx="8"/>
+<text class="gantt-title" x="120" y="30">Scheduling Gantt Chart (Makespan: 65.0)</text>
+<line class="gantt-grid" x1="120.0" y1="50" x2="120.0" y2="210"/>
+<text class="gantt-axis" x="120.0" y="42" text-anchor="middle">0.0</text>
+<line class="gantt-grid" x1="195.0" y1="50" x2="195.0" y2="210"/>
+<text class="gantt-axis" x="195.0" y="42" text-anchor="middle">6.5</text>
+<line class="gantt-grid" x1="270.0" y1="50" x2="270.0" y2="210"/>
+<text class="gantt-axis" x="270.0" y="42" text-anchor="middle">13.0</text>
+<line class="gantt-grid" x1="345.0" y1="50" x2="345.0" y2="210"/>
+<text class="gantt-axis" x="345.0" y="42" text-anchor="middle">19.5</text>
+<line class="gantt-grid" x1="420.0" y1="50" x2="420.0" y2="210"/>
+<text class="gantt-axis" x="420.0" y="42" text-anchor="middle">26.0</text>
+<line class="gantt-grid" x1="495.0" y1="50" x2="495.0" y2="210"/>
+<text class="gantt-axis" x="495.0" y="42" text-anchor="middle">32.5</text>
+<line class="gantt-grid" x1="570.0" y1="50" x2="570.0" y2="210"/>
+<text class="gantt-axis" x="570.0" y="42" text-anchor="middle">39.0</text>
+<line class="gantt-grid" x1="645.0" y1="50" x2="645.0" y2="210"/>
+<text class="gantt-axis" x="645.0" y="42" text-anchor="middle">45.5</text>
+<line class="gantt-grid" x1="720.0" y1="50" x2="720.0" y2="210"/>
+<text class="gantt-axis" x="720.0" y="42" text-anchor="middle">52.0</text>
+<line class="gantt-grid" x1="795.0" y1="50" x2="795.0" y2="210"/>
+<text class="gantt-axis" x="795.0" y="42" text-anchor="middle">58.5</text>
+<line class="gantt-grid" x1="870.0" y1="50" x2="870.0" y2="210"/>
+<text class="gantt-axis" x="870.0" y="42" text-anchor="middle">65.0</text>
+<text class="gantt-label" x="110" y="70.0" text-anchor="end">balanced-node-C</text>
+<rect class="gantt-bar" x="235.4" y="50" width="184.6" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>sim-run-1 | balanced-node-C | [10.0-26.0] | CPU:16.0 GPU:10.0</title>
+</rect>
+<text class="gantt-bar-text" x="327.7" y="69.0" text-anchor="middle">sim-run-1</text>
+<rect class="gantt-bar migrated" x="350.8" y="50" width="138.5" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-1-p1 | balanced-node-C | [20.0-32.0] | CPU:8.0 GPU:25.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="420.0" y="69.0" text-anchor="middle">model-di..</text>
+<rect class="gantt-bar" x="350.8" y="50" width="80.8" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-1-p1 | balanced-node-C | [20.0-27.0] | CPU:8.0 GPU:25.0</title>
+</rect>
+<text class="gantt-bar-text" x="391.2" y="69.0" text-anchor="middle">model-di..</text>
+<rect class="gantt-bar" x="420.0" y="50" width="80.8" height="32" fill="#EDC948" stroke="#8ecae6" stroke-width="2">
+  <title>web-scrape-1 | balanced-node-C | [26.0-33.0] | CPU:20.0 GPU:0.0</title>
+</rect>
+<text class="gantt-bar-text" x="460.4" y="69.0" text-anchor="middle">web-scra..</text>
+<rect class="gantt-bar" x="420.0" y="50" width="207.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>infer-service-2 | balanced-node-C | [26.0-44.0] | CPU:4.0 GPU:15.0</title>
+</rect>
+<text class="gantt-bar-text" x="523.8" y="69.0" text-anchor="middle">infer-se..</text>
+<rect class="gantt-bar" x="420.0" y="50" width="11.5" height="32" fill="#EDC948" stroke="#8ecae6" stroke-width="2">
+  <title>web-scrape-1 | balanced-node-C | [26.0-27.0] | CPU:20.0 GPU:0.0</title>
+</rect>
+<rect class="gantt-bar" x="420.0" y="50" width="11.5" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>infer-service-2 | balanced-node-C | [26.0-27.0] | CPU:4.0 GPU:15.0</title>
+</rect>
+<rect class="gantt-bar" x="431.5" y="50" width="173.1" height="32" fill="#76B7B2" stroke="#fb8500" stroke-width="2">
+  <title>llm-train-2 | balanced-node-C | [27.0-42.0] | CPU:8.0 GPU:35.0</title>
+</rect>
+<text class="gantt-bar-text" x="518.1" y="69.0" text-anchor="middle">llm-trai..</text>
+<rect class="gantt-bar migrated" x="523.8" y="50" width="69.2" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>web-scrape-1-p1 | balanced-node-C | [35.0-41.0] | CPU:20.0 GPU:0.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="558.5" y="69.0" text-anchor="middle">web-scra..</text>
+<rect class="gantt-bar migrated" x="604.6" y="50" width="57.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-1-p1-p2-p3 | balanced-node-C | [42.0-47.0] | CPU:8.0 GPU:25.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="633.5" y="69.0" text-anchor="middle">model-di..</text>
+<rect class="gantt-bar migrated" x="662.3" y="50" width="11.5" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-2-mig1 | balanced-node-C | [47.0-48.0] | CPU:6.0 GPU:20.0 | [MIGRATED]</title>
+</rect>
+<rect class="gantt-bar" x="662.3" y="50" width="2.0" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-2-mig1 | balanced-node-C | [47.0-47.0] | CPU:6.0 GPU:20.0</title>
+</rect>
+<rect class="gantt-bar migrated" x="662.3" y="50" width="207.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>video-render-1-p1 | balanced-node-C | [47.0-65.0] | CPU:12.0 GPU:30.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="766.2" y="69.0" text-anchor="middle">video-re..</text>
+<text class="gantt-label" x="110" y="110.0" text-anchor="end">cpu-node-B</text>
+<rect class="gantt-bar" x="120.0" y="90" width="115.4" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>data-etl-1 | cpu-node-B | [0.0-10.0] | CPU:32.0 GPU:2.0</title>
+</rect>
+<text class="gantt-bar-text" x="177.7" y="109.0" text-anchor="middle">data-etl-1</text>
+<rect class="gantt-bar" x="235.4" y="90" width="138.5" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>batch-process-1 | cpu-node-B | [10.0-22.0] | CPU:48.0 GPU:4.0</title>
+</rect>
+<text class="gantt-bar-text" x="304.6" y="109.0" text-anchor="middle">batch-pr..</text>
+<rect class="gantt-bar" x="420.0" y="90" width="92.3" height="32" fill="#76B7B2" stroke="#8ecae6" stroke-width="2">
+  <title>data-etl-2 | cpu-node-B | [26.0-34.0] | CPU:24.0 GPU:1.0</title>
+</rect>
+<text class="gantt-bar-text" x="466.2" y="109.0" text-anchor="middle">data-etl-2</text>
+<rect class="gantt-bar" x="523.8" y="90" width="57.7" height="32" fill="#59A14F" stroke="#8ecae6" stroke-width="2">
+  <title>log-analyze-1 | cpu-node-B | [35.0-40.0] | CPU:40.0 GPU:0.0</title>
+</rect>
+<text class="gantt-bar-text" x="552.7" y="109.0" text-anchor="middle">log-anal..</text>
+<rect class="gantt-bar" x="523.8" y="90" width="69.2" height="32" fill="#F28E2B" stroke="#8ecae6" stroke-width="2">
+  <title>batch-process-2 | cpu-node-B | [35.0-41.0] | CPU:16.0 GPU:8.0</title>
+</rect>
+<text class="gantt-bar-text" x="558.5" y="109.0" text-anchor="middle">batch-pr..</text>
+<text class="gantt-label failed" x="110" y="150.0" text-anchor="end">gpu-node-A-0 [FAILED]</text>
+<rect class="gantt-failure-zone" x="350.8" y="128" width="173.1" height="36">
+  <title>Node Failure: hardware at t=20.0 | recovered</title>
+</rect>
+<rect class="gantt-bar" x="120.0" y="130" width="230.8" height="32" fill="#E15759" stroke="#d62828" stroke-width="2">
+  <title>llm-train-1 | gpu-node-A-0 | [0.0-20.0] | CPU:8.0 GPU:40.0</title>
+</rect>
+<text class="gantt-bar-text" x="235.4" y="149.0" text-anchor="middle">llm-trai..</text>
+<rect class="gantt-bar" x="120.0" y="130" width="288.5" height="32" fill="#B07AA1" stroke="#fb8500" stroke-width="2">
+  <title>infer-service-1 | gpu-node-A-0 | [0.0-25.0] | CPU:4.0 GPU:20.0</title>
+</rect>
+<text class="gantt-bar-text" x="264.2" y="149.0" text-anchor="middle">infer-se..</text>
+<rect class="gantt-bar interrupted" x="120.0" y="130" width="230.8" height="32" fill="#B07AA1" stroke="#fb8500" stroke-width="2">
+  <title>infer-service-1 | gpu-node-A-0 | [0.0-20.0] | CPU:4.0 GPU:20.0 | [INTERRUPTED BY FAILURE]</title>
+</rect>
+<text class="gantt-bar-text" x="235.4" y="149.0" text-anchor="middle">infer-se..</text>
+<rect class="gantt-bar migrated" x="523.8" y="130" width="196.2" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>infer-service-2-p1 | gpu-node-A-0 | [35.0-52.0] | CPU:4.0 GPU:15.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="621.9" y="149.0" text-anchor="middle">infer-se..</text>
+<rect class="gantt-bar migrated" x="523.8" y="130" width="57.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-1-p1-p2 | gpu-node-A-0 | [35.0-40.0] | CPU:8.0 GPU:25.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="552.7" y="149.0" text-anchor="middle">model-di..</text>
+<rect class="gantt-bar" x="523.8" y="130" width="2.0" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-1-p1-p2 | gpu-node-A-0 | [35.0-35.0] | CPU:8.0 GPU:25.0</title>
+</rect>
+<rect class="gantt-bar" x="523.8" y="130" width="2.0" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>infer-service-2-p1 | gpu-node-A-0 | [35.0-35.0] | CPU:4.0 GPU:15.0</title>
+</rect>
+<rect class="gantt-bar" x="523.8" y="130" width="346.2" height="32" fill="#76B7B2" stroke="#fb8500" stroke-width="2">
+  <title>video-render-1 | gpu-node-A-0 | [35.0-65.0] | CPU:12.0 GPU:30.0</title>
+</rect>
+<text class="gantt-bar-text" x="696.9" y="149.0" text-anchor="middle">video-re..</text>
+<rect class="gantt-bar migrated" x="523.8" y="130" width="196.2" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>infer-service-2-p1-p2 | gpu-node-A-0 | [35.0-52.0] | CPU:4.0 GPU:15.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="621.9" y="149.0" text-anchor="middle">infer-se..</text>
+<rect class="gantt-bar" x="523.8" y="130" width="138.5" height="32" fill="#76B7B2" stroke="#fb8500" stroke-width="2">
+  <title>video-render-1 | gpu-node-A-0 | [35.0-47.0] | CPU:12.0 GPU:30.0</title>
+</rect>
+<text class="gantt-bar-text" x="593.1" y="149.0" text-anchor="middle">video-re..</text>
+<rect class="gantt-bar" x="523.8" y="130" width="138.5" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>infer-service-2-p1-p2 | gpu-node-A-0 | [35.0-47.0] | CPU:4.0 GPU:15.0</title>
+</rect>
+<text class="gantt-bar-text" x="593.1" y="149.0" text-anchor="middle">infer-se..</text>
+<rect class="gantt-bar migrated" x="662.3" y="130" width="173.1" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>fine-tune-1-mig1 | gpu-node-A-0 | [47.0-62.0] | CPU:10.0 GPU:50.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="748.8" y="149.0" text-anchor="middle">fine-tun..</text>
+<rect class="gantt-bar migrated" x="662.3" y="130" width="57.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>infer-service-2-p1-p2-p3 | gpu-node-A-0 | [47.0-52.0] | CPU:4.0 GPU:15.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="691.2" y="149.0" text-anchor="middle">infer-se..</text>
+<text class="gantt-label failed" x="110" y="190.0" text-anchor="end">gpu-node-A-1 [FAILED]</text>
+<rect class="gantt-failure-zone" x="581.5" y="168" width="115.4" height="36">
+  <title>Node Failure: network at t=40.0 | recovered</title>
+</rect>
+<rect class="gantt-bar" x="235.4" y="170" width="253.8" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-1 | gpu-node-A-1 | [10.0-32.0] | CPU:8.0 GPU:25.0</title>
+</rect>
+<text class="gantt-bar-text" x="362.3" y="189.0" text-anchor="middle">model-di..</text>
+<rect class="gantt-bar" x="235.4" y="170" width="115.4" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-1 | gpu-node-A-1 | [10.0-20.0] | CPU:8.0 GPU:25.0</title>
+</rect>
+<text class="gantt-bar-text" x="293.1" y="189.0" text-anchor="middle">model-di..</text>
+<rect class="gantt-bar" x="350.8" y="170" width="403.8" height="32" fill="#59A14F" stroke="#d62828" stroke-width="2">
+  <title>fine-tune-1 | gpu-node-A-1 | [20.0-55.0] | CPU:10.0 GPU:50.0</title>
+</rect>
+<text class="gantt-bar-text" x="552.7" y="189.0" text-anchor="middle">fine-tun..</text>
+<rect class="gantt-bar interrupted" x="350.8" y="170" width="230.8" height="32" fill="#59A14F" stroke="#d62828" stroke-width="2">
+  <title>fine-tune-1 | gpu-node-A-1 | [20.0-40.0] | CPU:10.0 GPU:50.0 | [INTERRUPTED BY FAILURE]</title>
+</rect>
+<text class="gantt-bar-text" x="466.2" y="189.0" text-anchor="middle">fine-tun..</text>
+<rect class="gantt-bar migrated" x="373.8" y="170" width="57.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>infer-service-1-mig1 | gpu-node-A-1 | [22.0-27.0] | CPU:4.0 GPU:20.0 | [MIGRATED]</title>
+</rect>
+<text class="gantt-bar-text" x="402.7" y="189.0" text-anchor="middle">infer-se..</text>
+<rect class="gantt-bar" x="431.5" y="170" width="161.5" height="32" fill="#BAB0AC" stroke="#8ecae6" stroke-width="2">
+  <title>model-distill-2 | gpu-node-A-1 | [27.0-41.0] | CPU:6.0 GPU:20.0</title>
+</rect>
+<text class="gantt-bar-text" x="512.3" y="189.0" text-anchor="middle">model-di..</text>
+<rect class="gantt-bar interrupted" x="431.5" y="170" width="150.0" height="32" fill="#BAB0AC" stroke="#8ecae6" stroke-width="2">
+  <title>model-distill-2 | gpu-node-A-1 | [27.0-40.0] | CPU:6.0 GPU:20.0 | [INTERRUPTED BY FAILURE]</title>
+</rect>
+<text class="gantt-bar-text" x="506.5" y="189.0" text-anchor="middle">model-di..</text>
+<rect class="gantt-bar migrated" x="696.9" y="170" width="11.5" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>model-distill-2-mig1-p2 | gpu-node-A-1 | [50.0-51.0] | CPU:6.0 GPU:20.0 | [MIGRATED]</title>
+</rect>
+</svg>
+  </div>
+
+  <h2>Resource Utilization</h2>
+  <div class="chart-container">
+    <svg xmlns="http://www.w3.org/2000/svg" width="500" height="414" viewBox="0 0 500 414">
+<style>
+  .util-bg { fill: #f8f9fa; }
+  .util-title { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; font-weight: bold; fill: #212529; }
+  .util-label { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #333; }
+  .util-value { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: #495057; }
+  .util-axis { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: #868e96; }
+  .util-grid { stroke: #e9ecef; stroke-width: 1; }
+  .util-bar-bg { fill: #e9ecef; rx: 3; ry: 3; }
+  .util-bar { rx: 3; ry: 3; }
+</style>
+<rect class="util-bg" x="0" y="0" width="500" height="414" rx="8"/>
+<text class="util-title" x="120" y="30">Resource Utilization Report</text>
+<line class="util-grid" x1="120.0" y1="50" x2="120.0" y2="384"/>
+<text class="util-axis" x="120.0" y="398" text-anchor="middle">0%</text>
+<line class="util-grid" x1="155.0" y1="50" x2="155.0" y2="384"/>
+<text class="util-axis" x="155.0" y="398" text-anchor="middle">10%</text>
+<line class="util-grid" x1="190.0" y1="50" x2="190.0" y2="384"/>
+<text class="util-axis" x="190.0" y="398" text-anchor="middle">20%</text>
+<line class="util-grid" x1="225.0" y1="50" x2="225.0" y2="384"/>
+<text class="util-axis" x="225.0" y="398" text-anchor="middle">30%</text>
+<line class="util-grid" x1="260.0" y1="50" x2="260.0" y2="384"/>
+<text class="util-axis" x="260.0" y="398" text-anchor="middle">40%</text>
+<line class="util-grid" x1="295.0" y1="50" x2="295.0" y2="384"/>
+<text class="util-axis" x="295.0" y="398" text-anchor="middle">50%</text>
+<line class="util-grid" x1="330.0" y1="50" x2="330.0" y2="384"/>
+<text class="util-axis" x="330.0" y="398" text-anchor="middle">60%</text>
+<line class="util-grid" x1="365.0" y1="50" x2="365.0" y2="384"/>
+<text class="util-axis" x="365.0" y="398" text-anchor="middle">70%</text>
+<line class="util-grid" x1="400.0" y1="50" x2="400.0" y2="384"/>
+<text class="util-axis" x="400.0" y="398" text-anchor="middle">80%</text>
+<line class="util-grid" x1="435.0" y1="50" x2="435.0" y2="384"/>
+<text class="util-axis" x="435.0" y="398" text-anchor="middle">90%</text>
+<line class="util-grid" x1="470.0" y1="50" x2="470.0" y2="384"/>
+<text class="util-axis" x="470.0" y="398" text-anchor="middle">100%</text>
+<text class="util-label" x="110" y="74" text-anchor="end">balanced-node-C CPU</text>
+<rect class="util-bar-bg" x="120" y="50" width="350" height="24"/>
+<rect class="util-bar" x="120" y="50" width="192.8" height="24" fill="#4E79A7"/>
+<text class="util-value" x="316.8" y="68">55.1%</text>
+<text class="util-label" x="110" y="104" text-anchor="end">balanced-node-C GPU</text>
+<rect class="util-bar-bg" x="120" y="80" width="350" height="24"/>
+<rect class="util-bar" x="120" y="80" width="286.7" height="24" fill="#E15759"/>
+<text class="util-value" x="410.7" y="98">81.9%</text>
+<text class="util-label" x="110" y="144" text-anchor="end">cpu-node-B CPU</text>
+<rect class="util-bar-bg" x="120" y="120" width="350" height="24"/>
+<rect class="util-bar" x="120" y="120" width="116.4" height="24" fill="#4E79A7"/>
+<text class="util-value" x="240.4" y="138">33.3%</text>
+<text class="util-label" x="110" y="174" text-anchor="end">cpu-node-B GPU</text>
+<rect class="util-bar-bg" x="120" y="150" width="350" height="24"/>
+<rect class="util-bar" x="120" y="150" width="83.5" height="24" fill="#E15759"/>
+<text class="util-value" x="207.5" y="168">23.8%</text>
+<text class="util-label" x="110" y="214" text-anchor="end">gpu-node-A-0 CPU</text>
+<rect class="util-bar-bg" x="120" y="190" width="350" height="24"/>
+<rect class="util-bar" x="120" y="190" width="416.6" height="24" fill="#4E79A7"/>
+<text class="util-value" x="540.6" y="208">119.0%</text>
+<text class="util-label" x="110" y="244" text-anchor="end">gpu-node-A-0 GPU</text>
+<rect class="util-bar-bg" x="120" y="220" width="350" height="24"/>
+<rect class="util-bar" x="120" y="220" width="309.6" height="24" fill="#E15759"/>
+<text class="util-value" x="433.6" y="238">88.5%</text>
+<text class="util-label" x="110" y="284" text-anchor="end">gpu-node-A-1 CPU</text>
+<rect class="util-bar-bg" x="120" y="260" width="350" height="24"/>
+<rect class="util-bar" x="120" y="260" width="334.5" height="24" fill="#4E79A7"/>
+<text class="util-value" x="458.5" y="278">95.6%</text>
+<text class="util-label" x="110" y="314" text-anchor="end">gpu-node-A-1 GPU</text>
+<rect class="util-bar-bg" x="120" y="290" width="350" height="24"/>
+<rect class="util-bar" x="120" y="290" width="283.4" height="24" fill="#E15759"/>
+<text class="util-value" x="407.4" y="308">81.0%</text>
+</svg>
+  </div>
+
+  <h2>Chaos Injection & Failures</h2>
+<div style="background:white;border-radius:8px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow-x:auto;">
+<table class="summary-table">
+<thead><tr><th>Node</th><th>Failure Time</th><th>Recover Time</th><th>Type</th><th>Status</th><th>Description</th></tr></thead>
+<tbody>
+<tr style="border-left: 3px solid #dc3545;">
+<td><b>gpu-node-A-0</b></td>
+<td>20.0</td>
+<td>35.0</td>
+<td>hardware</td>
+<td style="color:#28a745;">Recovered</td>
+<td>GPU node A-0: GPU memory fault, automatic reboot after 15s</td>
+</tr>
+<tr style="border-left: 3px solid #dc3545;">
+<td><b>gpu-node-A-1</b></td>
+<td>40.0</td>
+<td>50.0</td>
+<td>network</td>
+<td style="color:#28a745;">Recovered</td>
+<td>GPU node A-1: Network switch port flapping, 10s outage</td>
+</tr>
+</tbody></table></div>
+
+  <h2>Schedule Details</h2>
+  <div style="background:white;border-radius:8px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow-x:auto;">
+    <table class="summary-table">
+<thead><tr><th>Task</th><th>Node</th><th>Priority</th><th>User</th><th>CPU</th><th>GPU Mem</th><th>Start</th><th>End</th><th>Duration</th><th>Status</th></tr></thead>
+<tbody>
+<tr style="border-left: 3px solid #219ebc">
+<td>data-etl-1</td>
+<td>cpu-node-B</td>
+<td>MEDIUM</td>
+<td>team-beta</td>
+<td>32.0</td>
+<td>2.0</td>
+<td>0.0</td>
+<td>10.0</td>
+<td>10.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #d62828">
+<td>llm-train-1</td>
+<td>gpu-node-A-0</td>
+<td>CRITICAL</td>
+<td>team-alpha</td>
+<td>8.0</td>
+<td>40.0</td>
+<td>0.0</td>
+<td>20.0</td>
+<td>20.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #fb8500">
+<td>infer-service-1</td>
+<td>gpu-node-A-0</td>
+<td>HIGH</td>
+<td>team-gamma</td>
+<td>4.0</td>
+<td>20.0</td>
+<td>0.0</td>
+<td>25.0</td>
+<td>25.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #fb8500">
+<td>infer-service-1</td>
+<td>gpu-node-A-0</td>
+<td>HIGH</td>
+<td>team-gamma</td>
+<td>4.0</td>
+<td>20.0</td>
+<td>0.0</td>
+<td>20.0</td>
+<td>20.0</td>
+<td><span style="color:#dc3545; font-weight:bold;">INTERRUPTED</span></td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>sim-run-1</td>
+<td>balanced-node-C</td>
+<td>MEDIUM</td>
+<td>team-zeta</td>
+<td>16.0</td>
+<td>10.0</td>
+<td>10.0</td>
+<td>26.0</td>
+<td>16.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>batch-process-1</td>
+<td>cpu-node-B</td>
+<td>MEDIUM</td>
+<td>team-delta</td>
+<td>48.0</td>
+<td>4.0</td>
+<td>10.0</td>
+<td>22.0</td>
+<td>12.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>model-distill-1</td>
+<td>gpu-node-A-1</td>
+<td>MEDIUM</td>
+<td>team-epsilon</td>
+<td>8.0</td>
+<td>25.0</td>
+<td>10.0</td>
+<td>32.0</td>
+<td>22.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>model-distill-1</td>
+<td>gpu-node-A-1</td>
+<td>MEDIUM</td>
+<td>team-epsilon</td>
+<td>8.0</td>
+<td>25.0</td>
+<td>10.0</td>
+<td>20.0</td>
+<td>10.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>model-distill-1-p1</td>
+<td>balanced-node-C</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>8.0</td>
+<td>25.0</td>
+<td>20.0</td>
+<td>32.0</td>
+<td>12.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>model-distill-1-p1</td>
+<td>balanced-node-C</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>8.0</td>
+<td>25.0</td>
+<td>20.0</td>
+<td>27.0</td>
+<td>7.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #d62828">
+<td>fine-tune-1</td>
+<td>gpu-node-A-1</td>
+<td>CRITICAL</td>
+<td>team-alpha</td>
+<td>10.0</td>
+<td>50.0</td>
+<td>20.0</td>
+<td>55.0</td>
+<td>35.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #d62828">
+<td>fine-tune-1</td>
+<td>gpu-node-A-1</td>
+<td>CRITICAL</td>
+<td>team-alpha</td>
+<td>10.0</td>
+<td>50.0</td>
+<td>20.0</td>
+<td>40.0</td>
+<td>20.0</td>
+<td><span style="color:#dc3545; font-weight:bold;">INTERRUPTED</span></td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>infer-service-1-mig1</td>
+<td>gpu-node-A-1</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4.0</td>
+<td>20.0</td>
+<td>22.0</td>
+<td>27.0</td>
+<td>5.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #8ecae6">
+<td>web-scrape-1</td>
+<td>balanced-node-C</td>
+<td>LOW</td>
+<td>team-zeta</td>
+<td>20.0</td>
+<td>0.0</td>
+<td>26.0</td>
+<td>33.0</td>
+<td>7.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>infer-service-2</td>
+<td>balanced-node-C</td>
+<td>MEDIUM</td>
+<td>team-gamma</td>
+<td>4.0</td>
+<td>15.0</td>
+<td>26.0</td>
+<td>44.0</td>
+<td>18.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #8ecae6">
+<td>web-scrape-1</td>
+<td>balanced-node-C</td>
+<td>LOW</td>
+<td>team-zeta</td>
+<td>20.0</td>
+<td>0.0</td>
+<td>26.0</td>
+<td>27.0</td>
+<td>1.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>infer-service-2</td>
+<td>balanced-node-C</td>
+<td>MEDIUM</td>
+<td>team-gamma</td>
+<td>4.0</td>
+<td>15.0</td>
+<td>26.0</td>
+<td>27.0</td>
+<td>1.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #8ecae6">
+<td>data-etl-2</td>
+<td>cpu-node-B</td>
+<td>LOW</td>
+<td>team-beta</td>
+<td>24.0</td>
+<td>1.0</td>
+<td>26.0</td>
+<td>34.0</td>
+<td>8.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #fb8500">
+<td>llm-train-2</td>
+<td>balanced-node-C</td>
+<td>HIGH</td>
+<td>team-alpha</td>
+<td>8.0</td>
+<td>35.0</td>
+<td>27.0</td>
+<td>42.0</td>
+<td>15.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #8ecae6">
+<td>model-distill-2</td>
+<td>gpu-node-A-1</td>
+<td>LOW</td>
+<td>team-epsilon</td>
+<td>6.0</td>
+<td>20.0</td>
+<td>27.0</td>
+<td>41.0</td>
+<td>14.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #8ecae6">
+<td>model-distill-2</td>
+<td>gpu-node-A-1</td>
+<td>LOW</td>
+<td>team-epsilon</td>
+<td>6.0</td>
+<td>20.0</td>
+<td>27.0</td>
+<td>40.0</td>
+<td>13.0</td>
+<td><span style="color:#dc3545; font-weight:bold;">INTERRUPTED</span></td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>web-scrape-1-p1</td>
+<td>balanced-node-C</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>20.0</td>
+<td>0.0</td>
+<td>35.0</td>
+<td>41.0</td>
+<td>6.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #8ecae6">
+<td>log-analyze-1</td>
+<td>cpu-node-B</td>
+<td>LOW</td>
+<td>team-beta</td>
+<td>40.0</td>
+<td>0.0</td>
+<td>35.0</td>
+<td>40.0</td>
+<td>5.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #8ecae6">
+<td>batch-process-2</td>
+<td>cpu-node-B</td>
+<td>LOW</td>
+<td>team-delta</td>
+<td>16.0</td>
+<td>8.0</td>
+<td>35.0</td>
+<td>41.0</td>
+<td>6.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>infer-service-2-p1</td>
+<td>gpu-node-A-0</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4.0</td>
+<td>15.0</td>
+<td>35.0</td>
+<td>52.0</td>
+<td>17.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>model-distill-1-p1-p2</td>
+<td>gpu-node-A-0</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>8.0</td>
+<td>25.0</td>
+<td>35.0</td>
+<td>40.0</td>
+<td>5.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>model-distill-1-p1-p2</td>
+<td>gpu-node-A-0</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>8.0</td>
+<td>25.0</td>
+<td>35.0</td>
+<td>35.0</td>
+<td>0.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>infer-service-2-p1</td>
+<td>gpu-node-A-0</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4.0</td>
+<td>15.0</td>
+<td>35.0</td>
+<td>35.0</td>
+<td>0.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #fb8500">
+<td>video-render-1</td>
+<td>gpu-node-A-0</td>
+<td>HIGH</td>
+<td>team-alpha</td>
+<td>12.0</td>
+<td>30.0</td>
+<td>35.0</td>
+<td>65.0</td>
+<td>30.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>infer-service-2-p1-p2</td>
+<td>gpu-node-A-0</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4.0</td>
+<td>15.0</td>
+<td>35.0</td>
+<td>52.0</td>
+<td>17.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #fb8500">
+<td>video-render-1</td>
+<td>gpu-node-A-0</td>
+<td>HIGH</td>
+<td>team-alpha</td>
+<td>12.0</td>
+<td>30.0</td>
+<td>35.0</td>
+<td>47.0</td>
+<td>12.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>infer-service-2-p1-p2</td>
+<td>gpu-node-A-0</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4.0</td>
+<td>15.0</td>
+<td>35.0</td>
+<td>47.0</td>
+<td>12.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>model-distill-1-p1-p2-p3</td>
+<td>balanced-node-C</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>8.0</td>
+<td>25.0</td>
+<td>42.0</td>
+<td>47.0</td>
+<td>5.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>model-distill-2-mig1</td>
+<td>balanced-node-C</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>6.0</td>
+<td>20.0</td>
+<td>47.0</td>
+<td>48.0</td>
+<td>1.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>model-distill-2-mig1</td>
+<td>balanced-node-C</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>6.0</td>
+<td>20.0</td>
+<td>47.0</td>
+<td>47.0</td>
+<td>0.0</td>
+<td>OK</td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>video-render-1-p1</td>
+<td>balanced-node-C</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>12.0</td>
+<td>30.0</td>
+<td>47.0</td>
+<td>65.0</td>
+<td>18.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>fine-tune-1-mig1</td>
+<td>gpu-node-A-0</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>10.0</td>
+<td>50.0</td>
+<td>47.0</td>
+<td>62.0</td>
+<td>15.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>infer-service-2-p1-p2-p3</td>
+<td>gpu-node-A-0</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4.0</td>
+<td>15.0</td>
+<td>47.0</td>
+<td>52.0</td>
+<td>5.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+<tr style="border-left: 3px solid #9c27b0">
+<td>model-distill-2-mig1-p2</td>
+<td>gpu-node-A-1</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>6.0</td>
+<td>20.0</td>
+<td>50.0</td>
+<td>51.0</td>
+<td>1.0</td>
+<td><span style="color:#9c27b0; font-weight:bold;">MIGRATED</span></td>
+</tr>
+</tbody></table>
+  </div>
+
+  <div class='info-box preempted'>Preempted Tasks: model-distill-1, model-distill-1-p1, web-scrape-1, infer-service-2, model-distill-1-p1-p2, infer-service-2-p1, video-render-1, infer-service-2-p1-p2, model-distill-2-mig1</div>
+  
+  <div class='info-box migration'>Migrated Tasks (3): infer-service-1-mig1, model-distill-2-mig1, fine-tune-1-mig1</div>
+  
+</div>
+</body>
+</html>

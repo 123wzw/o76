@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {"id": "llm-train-1", "cpu": 8, "gpu_memory": 40, "duration": 20, "priority": "critical", "user": "team-alpha", "submit_time": 0},
+    {"id": "llm-train-2", "cpu": 8, "gpu_memory": 35, "duration": 15, "priority": "high", "user": "team-alpha", "submit_time": 0},
+    {"id": "data-etl-1", "cpu": 32, "gpu_memory": 2, "duration": 10, "priority": "medium", "user": "team-beta", "submit_time": 0},
+    {"id": "data-etl-2", "cpu": 24, "gpu_memory": 1, "duration": 8, "priority": "low", "user": "team-beta", "submit_time": 1},
+    {"id": "infer-service-1", "cpu": 4, "gpu_memory": 20, "duration": 25, "priority": "high", "user": "team-gamma", "submit_time": 0},
+    {"id": "infer-service-2", "cpu": 4, "gpu_memory": 15, "duration": 18, "priority": "medium", "user": "team-gamma", "submit_time": 2},
+    {"id": "batch-process-1", "cpu": 48, "gpu_memory": 4, "duration": 12, "priority": "medium", "user": "team-delta", "submit_time": 0},
+    {"id": "batch-process-2", "cpu": 16, "gpu_memory": 8, "duration": 6, "priority": "low", "user": "team-delta", "submit_time": 3},
+    {"id": "video-render-1", "cpu": 12, "gpu_memory": 30, "duration": 30, "priority": "high", "user": "team-alpha", "submit_time": 5},
+    {"id": "model-distill-1", "cpu": 8, "gpu_memory": 25, "duration": 22, "priority": "medium", "user": "team-epsilon", "submit_time": 2},
+    {"id": "model-distill-2", "cpu": 6, "gpu_memory": 20, "duration": 14, "priority": "low", "user": "team-epsilon", "submit_time": 4},
+    {"id": "log-analyze-1", "cpu": 40, "gpu_memory": 0, "duration": 5, "priority": "low", "user": "team-beta", "submit_time": 1},
+    {"id": "fine-tune-1", "cpu": 10, "gpu_memory": 50, "duration": 35, "priority": "critical", "user": "team-alpha", "submit_time": 0},
+    {"id": "web-scrape-1", "cpu": 20, "gpu_memory": 0, "duration": 7, "priority": "low", "user": "team-zeta", "submit_time": 0},
+    {"id": "sim-run-1", "cpu": 16, "gpu_memory": 10, "duration": 16, "priority": "medium", "user": "team-zeta", "submit_time": 3}
+  ]
+}

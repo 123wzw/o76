@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heterogeneous Resource Scheduling Report</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f0f2f5; color: #212529; padding: 20px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 24px; margin-bottom: 8px; color: #1a1a2e; }
+  h2 { font-size: 18px; margin: 24px 0 12px; color: #16213e; border-bottom: 2px solid #0f3460; padding-bottom: 4px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+  .metric-card { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .metric-card .label { font-size: 12px; color: #868e96; text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric-card .value { font-size: 28px; font-weight: 700; color: #1a1a2e; margin-top: 4px; }
+  .chart-container { background: white; border-radius: 8px; padding: 20px; margin: 12px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow-x: auto; }
+  .chart-container svg { width: 100%; height: auto; }
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  .summary-table thead { background: #1a1a2e; color: white; }
+  .summary-table th, .summary-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #e9ecef; }
+  .summary-table tbody tr:nth-child(even) { background: #f8f9fa; }
+  .summary-table tbody tr:hover { background: #e9ecef; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .legend-color { width: 16px; height: 16px; border-radius: 3px; }
+  .info-box { background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px; padding: 12px 16px; margin: 12px 0; font-size: 13px; }
+  .info-box.preempted { background: #f8d7da; border-color: #f5c6cb; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Heterogeneous Resource Scheduling Report</h1>
+  <p style="color:#868e96;">Improved DRF Algorithm - Scheduling Simulation Result</p>
+
+  <h2>Overall Metrics</h2>
+  <div class="metrics">
+    <div class="metric-card"><div class="label">Makespan</div><div class="value">70.0</div></div>
+    <div class="metric-card"><div class="label">Avg CPU Utilization</div><div class="value">96.4%</div></div>
+    <div class="metric-card"><div class="label">Avg GPU Utilization</div><div class="value">96.4%</div></div>
+    <div class="metric-card"><div class="label">Scheduled Tasks</div><div class="value">141</div></div>
+    <div class="metric-card"><div class="label">Preempted Tasks</div><div class="value">0</div></div>
+    <div class="metric-card"><div class="label">Unscheduled Tasks</div><div class="value">0</div></div>
+  </div>
+
+  <h2>Priority Legend</h2>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-color" style="background:#8ecae6"></div>LOW</div>
+    <div class="legend-item"><div class="legend-color" style="background:#219ebc"></div>MEDIUM</div>
+    <div class="legend-item"><div class="legend-color" style="background:#fb8500"></div>HIGH</div>
+    <div class="legend-item"><div class="legend-color" style="background:#d62828"></div>CRITICAL</div>
+  </div>
+
+  <h2>Scheduling Gantt Chart</h2>
+  <div class="chart-container">
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="130" viewBox="0 0 900 130">
+<style>
+  .gantt-bg { fill: #f8f9fa; }
+  .gantt-bar { rx: 4; ry: 4; cursor: pointer; }
+  .gantt-bar:hover { opacity: 0.8; }
+  .gantt-label { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #333; }
+  .gantt-title { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; font-weight: bold; fill: #212529; }
+  .gantt-axis { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: #868e96; }
+  .gantt-grid { stroke: #e9ecef; stroke-width: 1; }
+  .gantt-bar-text { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: white; pointer-events: none; }
+</style>
+<rect class="gantt-bg" x="0" y="0" width="900" height="130" rx="8"/>
+<text class="gantt-title" x="120" y="30">Scheduling Gantt Chart (Makespan: 70.0)</text>
+<line class="gantt-grid" x1="120.0" y1="50" x2="120.0" y2="90"/>
+<text class="gantt-axis" x="120.0" y="42" text-anchor="middle">0.0</text>
+<line class="gantt-grid" x1="195.0" y1="50" x2="195.0" y2="90"/>
+<text class="gantt-axis" x="195.0" y="42" text-anchor="middle">7.0</text>
+<line class="gantt-grid" x1="270.0" y1="50" x2="270.0" y2="90"/>
+<text class="gantt-axis" x="270.0" y="42" text-anchor="middle">14.0</text>
+<line class="gantt-grid" x1="345.0" y1="50" x2="345.0" y2="90"/>
+<text class="gantt-axis" x="345.0" y="42" text-anchor="middle">21.0</text>
+<line class="gantt-grid" x1="420.0" y1="50" x2="420.0" y2="90"/>
+<text class="gantt-axis" x="420.0" y="42" text-anchor="middle">28.0</text>
+<line class="gantt-grid" x1="495.0" y1="50" x2="495.0" y2="90"/>
+<text class="gantt-axis" x="495.0" y="42" text-anchor="middle">35.0</text>
+<line class="gantt-grid" x1="570.0" y1="50" x2="570.0" y2="90"/>
+<text class="gantt-axis" x="570.0" y="42" text-anchor="middle">42.0</text>
+<line class="gantt-grid" x1="645.0" y1="50" x2="645.0" y2="90"/>
+<text class="gantt-axis" x="645.0" y="42" text-anchor="middle">49.0</text>
+<line class="gantt-grid" x1="720.0" y1="50" x2="720.0" y2="90"/>
+<text class="gantt-axis" x="720.0" y="42" text-anchor="middle">56.0</text>
+<line class="gantt-grid" x1="795.0" y1="50" x2="795.0" y2="90"/>
+<text class="gantt-axis" x="795.0" y="42" text-anchor="middle">63.0</text>
+<line class="gantt-grid" x1="870.0" y1="50" x2="870.0" y2="90"/>
+<text class="gantt-axis" x="870.0" y="42" text-anchor="middle">70.0</text>
+<text class="gantt-label" x="110" y="70.0" text-anchor="end">compute-node</text>
+<rect class="gantt-bar" x="120.0" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-001 | compute-node | [0.0-1.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="120.0" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-001 | compute-node | [0.0-1.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="120.0" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-001 | compute-node | [0.0-1.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="120.0" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-001 | compute-node | [0.0-1.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="120.0" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-001 | compute-node | [0.0-1.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="120.0" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-001 | compute-node | [0.0-1.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="120.0" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-001 | compute-node | [0.0-1.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="130.7" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-002 | compute-node | [1.0-2.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="130.7" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-002 | compute-node | [1.0-2.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="130.7" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-002 | compute-node | [1.0-2.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="130.7" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-002 | compute-node | [1.0-2.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="130.7" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-002 | compute-node | [1.0-2.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="130.7" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-002 | compute-node | [1.0-2.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="130.7" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-002 | compute-node | [1.0-2.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="141.4" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-003 | compute-node | [2.0-3.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="141.4" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-003 | compute-node | [2.0-3.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="141.4" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-003 | compute-node | [2.0-3.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="141.4" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-003 | compute-node | [2.0-3.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="141.4" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-003 | compute-node | [2.0-3.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="141.4" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-003 | compute-node | [2.0-3.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="141.4" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-003 | compute-node | [2.0-3.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="152.1" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-004 | compute-node | [3.0-4.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="152.1" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-004 | compute-node | [3.0-4.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="152.1" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-004 | compute-node | [3.0-4.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="152.1" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-004 | compute-node | [3.0-4.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="152.1" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-004 | compute-node | [3.0-4.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="152.1" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-004 | compute-node | [3.0-4.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="152.1" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-004 | compute-node | [3.0-4.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="162.9" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-005 | compute-node | [4.0-5.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="162.9" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-005 | compute-node | [4.0-5.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="162.9" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-005 | compute-node | [4.0-5.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="162.9" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-005 | compute-node | [4.0-5.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="162.9" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-005 | compute-node | [4.0-5.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="162.9" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-005 | compute-node | [4.0-5.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="162.9" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-005 | compute-node | [4.0-5.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="173.6" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-006 | compute-node | [5.0-6.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="173.6" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-006 | compute-node | [5.0-6.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="173.6" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-006 | compute-node | [5.0-6.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="173.6" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-006 | compute-node | [5.0-6.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="173.6" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-006 | compute-node | [5.0-6.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="173.6" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-006 | compute-node | [5.0-6.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="173.6" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-006 | compute-node | [5.0-6.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="184.3" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-007 | compute-node | [6.0-7.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="184.3" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-007 | compute-node | [6.0-7.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="184.3" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-007 | compute-node | [6.0-7.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="184.3" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-007 | compute-node | [6.0-7.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="184.3" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-007 | compute-node | [6.0-7.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="184.3" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-007 | compute-node | [6.0-7.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="184.3" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-007 | compute-node | [6.0-7.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="195.0" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-008 | compute-node | [7.0-8.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="195.0" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-008 | compute-node | [7.0-8.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="195.0" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-008 | compute-node | [7.0-8.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="195.0" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-008 | compute-node | [7.0-8.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="195.0" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-008 | compute-node | [7.0-8.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="195.0" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-008 | compute-node | [7.0-8.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="195.0" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-008 | compute-node | [7.0-8.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="205.7" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-009 | compute-node | [8.0-9.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="205.7" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-009 | compute-node | [8.0-9.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="205.7" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-009 | compute-node | [8.0-9.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="205.7" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-009 | compute-node | [8.0-9.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="205.7" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-009 | compute-node | [8.0-9.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="205.7" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-009 | compute-node | [8.0-9.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="205.7" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-009 | compute-node | [8.0-9.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="216.4" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-010 | compute-node | [9.0-10.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="216.4" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-010 | compute-node | [9.0-10.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="216.4" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-010 | compute-node | [9.0-10.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="216.4" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-010 | compute-node | [9.0-10.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="216.4" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-010 | compute-node | [9.0-10.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="216.4" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-010 | compute-node | [9.0-10.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="216.4" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-010 | compute-node | [9.0-10.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="227.1" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-011 | compute-node | [10.0-11.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="227.1" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-011 | compute-node | [10.0-11.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="227.1" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-011 | compute-node | [10.0-11.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="227.1" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-011 | compute-node | [10.0-11.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="227.1" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-011 | compute-node | [10.0-11.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="227.1" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-011 | compute-node | [10.0-11.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="227.1" y="50" width="10.7" height="32" fill="#F28E2B" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-011 | compute-node | [10.0-11.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="237.9" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-012 | compute-node | [11.0-12.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="237.9" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-012 | compute-node | [11.0-12.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="237.9" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-012 | compute-node | [11.0-12.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="237.9" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-012 | compute-node | [11.0-12.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="237.9" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-012 | compute-node | [11.0-12.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="237.9" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-012 | compute-node | [11.0-12.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="237.9" y="50" width="10.7" height="32" fill="#E15759" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-012 | compute-node | [11.0-12.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="248.6" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-013 | compute-node | [12.0-13.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="248.6" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-013 | compute-node | [12.0-13.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="248.6" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-013 | compute-node | [12.0-13.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="248.6" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-013 | compute-node | [12.0-13.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="248.6" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-013 | compute-node | [12.0-13.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="248.6" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-013 | compute-node | [12.0-13.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="248.6" y="50" width="10.7" height="32" fill="#76B7B2" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-013 | compute-node | [12.0-13.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="259.3" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-014 | compute-node | [13.0-14.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="259.3" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-014 | compute-node | [13.0-14.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="259.3" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-014 | compute-node | [13.0-14.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="259.3" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-014 | compute-node | [13.0-14.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="259.3" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-014 | compute-node | [13.0-14.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="259.3" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-014 | compute-node | [13.0-14.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="259.3" y="50" width="10.7" height="32" fill="#59A14F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-014 | compute-node | [13.0-14.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="270.0" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-015 | compute-node | [14.0-15.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="270.0" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-015 | compute-node | [14.0-15.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="270.0" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-015 | compute-node | [14.0-15.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="270.0" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-015 | compute-node | [14.0-15.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="270.0" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-015 | compute-node | [14.0-15.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="270.0" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-015 | compute-node | [14.0-15.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="270.0" y="50" width="10.7" height="32" fill="#EDC948" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-015 | compute-node | [14.0-15.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="280.7" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-016 | compute-node | [15.0-16.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="280.7" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-016 | compute-node | [15.0-16.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="280.7" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-016 | compute-node | [15.0-16.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="280.7" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-016 | compute-node | [15.0-16.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="280.7" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-016 | compute-node | [15.0-16.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="280.7" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-016 | compute-node | [15.0-16.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="280.7" y="50" width="10.7" height="32" fill="#B07AA1" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-016 | compute-node | [15.0-16.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="291.4" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-017 | compute-node | [16.0-17.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="291.4" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-017 | compute-node | [16.0-17.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="291.4" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-017 | compute-node | [16.0-17.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="291.4" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-017 | compute-node | [16.0-17.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="291.4" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-017 | compute-node | [16.0-17.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="291.4" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-017 | compute-node | [16.0-17.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="291.4" y="50" width="10.7" height="32" fill="#FF9DA7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-017 | compute-node | [16.0-17.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="302.1" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-018 | compute-node | [17.0-18.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="302.1" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-018 | compute-node | [17.0-18.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="302.1" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-018 | compute-node | [17.0-18.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="302.1" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-018 | compute-node | [17.0-18.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="302.1" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-018 | compute-node | [17.0-18.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="302.1" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-018 | compute-node | [17.0-18.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="302.1" y="50" width="10.7" height="32" fill="#9C755F" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-018 | compute-node | [17.0-18.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="312.9" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-019 | compute-node | [18.0-19.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="312.9" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-019 | compute-node | [18.0-19.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="312.9" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-019 | compute-node | [18.0-19.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="312.9" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-019 | compute-node | [18.0-19.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="312.9" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-019 | compute-node | [18.0-19.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="312.9" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-019 | compute-node | [18.0-19.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="312.9" y="50" width="10.7" height="32" fill="#BAB0AC" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-019 | compute-node | [18.0-19.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="323.6" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-A-020 | compute-node | [19.0-20.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="323.6" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-B-020 | compute-node | [19.0-20.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="323.6" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-C-020 | compute-node | [19.0-20.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="323.6" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-D-020 | compute-node | [19.0-20.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="323.6" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-E-020 | compute-node | [19.0-20.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="323.6" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-F-020 | compute-node | [19.0-20.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="323.6" y="50" width="10.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>SHORT-G-020 | compute-node | [19.0-20.0] | CPU:1.0 GPU:1.0</title>
+</rect>
+<rect class="gantt-bar" x="334.3" y="50" width="535.7" height="32" fill="#4E79A7" stroke="#219ebc" stroke-width="2">
+  <title>BIG-JOB-001 | compute-node | [20.0-70.0] | CPU:8.0 GPU:8.0</title>
+</rect>
+<text class="gantt-bar-text" x="602.1" y="69.0" text-anchor="middle">BIG-JOB-..</text>
+</svg>
+  </div>
+
+  <h2>Resource Utilization</h2>
+  <div class="chart-container">
+    <svg xmlns="http://www.w3.org/2000/svg" width="500" height="186" viewBox="0 0 500 186">
+<style>
+  .util-bg { fill: #f8f9fa; }
+  .util-title { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; font-weight: bold; fill: #212529; }
+  .util-label { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #333; }
+  .util-value { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: #495057; }
+  .util-axis { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: #868e96; }
+  .util-grid { stroke: #e9ecef; stroke-width: 1; }
+  .util-bar-bg { fill: #e9ecef; rx: 3; ry: 3; }
+  .util-bar { rx: 3; ry: 3; }
+</style>
+<rect class="util-bg" x="0" y="0" width="500" height="186" rx="8"/>
+<text class="util-title" x="120" y="30">Resource Utilization Report</text>
+<line class="util-grid" x1="120.0" y1="50" x2="120.0" y2="156"/>
+<text class="util-axis" x="120.0" y="170" text-anchor="middle">0%</text>
+<line class="util-grid" x1="155.0" y1="50" x2="155.0" y2="156"/>
+<text class="util-axis" x="155.0" y="170" text-anchor="middle">10%</text>
+<line class="util-grid" x1="190.0" y1="50" x2="190.0" y2="156"/>
+<text class="util-axis" x="190.0" y="170" text-anchor="middle">20%</text>
+<line class="util-grid" x1="225.0" y1="50" x2="225.0" y2="156"/>
+<text class="util-axis" x="225.0" y="170" text-anchor="middle">30%</text>
+<line class="util-grid" x1="260.0" y1="50" x2="260.0" y2="156"/>
+<text class="util-axis" x="260.0" y="170" text-anchor="middle">40%</text>
+<line class="util-grid" x1="295.0" y1="50" x2="295.0" y2="156"/>
+<text class="util-axis" x="295.0" y="170" text-anchor="middle">50%</text>
+<line class="util-grid" x1="330.0" y1="50" x2="330.0" y2="156"/>
+<text class="util-axis" x="330.0" y="170" text-anchor="middle">60%</text>
+<line class="util-grid" x1="365.0" y1="50" x2="365.0" y2="156"/>
+<text class="util-axis" x="365.0" y="170" text-anchor="middle">70%</text>
+<line class="util-grid" x1="400.0" y1="50" x2="400.0" y2="156"/>
+<text class="util-axis" x="400.0" y="170" text-anchor="middle">80%</text>
+<line class="util-grid" x1="435.0" y1="50" x2="435.0" y2="156"/>
+<text class="util-axis" x="435.0" y="170" text-anchor="middle">90%</text>
+<line class="util-grid" x1="470.0" y1="50" x2="470.0" y2="156"/>
+<text class="util-axis" x="470.0" y="170" text-anchor="middle">100%</text>
+<text class="util-label" x="110" y="74" text-anchor="end">compute-node CPU</text>
+<rect class="util-bar-bg" x="120" y="50" width="350" height="24"/>
+<rect class="util-bar" x="120" y="50" width="337.5" height="24" fill="#4E79A7"/>
+<text class="util-value" x="461.5" y="68">96.4%</text>
+<text class="util-label" x="110" y="104" text-anchor="end">compute-node GPU</text>
+<rect class="util-bar-bg" x="120" y="80" width="350" height="24"/>
+<rect class="util-bar" x="120" y="80" width="337.5" height="24" fill="#E15759"/>
+<text class="util-value" x="461.5" y="98">96.4%</text>
+</svg>
+  </div>
+
+  <h2>Schedule Details</h2>
+  <div style="background:white;border-radius:8px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);overflow-x:auto;">
+    <table class="summary-table">
+<thead><tr><th>Task</th><th>Node</th><th>Priority</th><th>User</th><th>CPU</th><th>GPU Mem</th><th>Start</th><th>End</th><th>Duration</th></tr></thead>
+<tbody>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-001</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-001</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-001</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-001</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-001</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-001</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-001</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-002</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-002</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-002</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-002</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-002</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-002</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-002</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-003</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>3.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-003</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>3.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-003</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>3.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-003</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>3.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-003</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>3.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-003</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>3.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-003</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>3.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-004</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>3.0</td>
+<td>4.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-004</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>3.0</td>
+<td>4.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-004</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>3.0</td>
+<td>4.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-004</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>3.0</td>
+<td>4.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-004</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>3.0</td>
+<td>4.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-004</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>3.0</td>
+<td>4.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-004</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>3.0</td>
+<td>4.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-005</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>4.0</td>
+<td>5.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-005</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>4.0</td>
+<td>5.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-005</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>4.0</td>
+<td>5.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-005</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>4.0</td>
+<td>5.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-005</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>4.0</td>
+<td>5.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-005</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>4.0</td>
+<td>5.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-005</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>4.0</td>
+<td>5.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-006</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>5.0</td>
+<td>6.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-006</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>5.0</td>
+<td>6.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-006</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>5.0</td>
+<td>6.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-006</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>5.0</td>
+<td>6.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-006</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>5.0</td>
+<td>6.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-006</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>5.0</td>
+<td>6.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-006</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>5.0</td>
+<td>6.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-007</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>6.0</td>
+<td>7.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-007</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>6.0</td>
+<td>7.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-007</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>6.0</td>
+<td>7.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-007</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>6.0</td>
+<td>7.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-007</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>6.0</td>
+<td>7.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-007</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>6.0</td>
+<td>7.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-007</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>6.0</td>
+<td>7.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-008</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>7.0</td>
+<td>8.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-008</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>7.0</td>
+<td>8.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-008</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>7.0</td>
+<td>8.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-008</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>7.0</td>
+<td>8.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-008</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>7.0</td>
+<td>8.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-008</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>7.0</td>
+<td>8.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-008</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>7.0</td>
+<td>8.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-009</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>8.0</td>
+<td>9.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-009</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>8.0</td>
+<td>9.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-009</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>8.0</td>
+<td>9.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-009</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>8.0</td>
+<td>9.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-009</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>8.0</td>
+<td>9.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-009</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>8.0</td>
+<td>9.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-009</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>8.0</td>
+<td>9.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-010</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>9.0</td>
+<td>10.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-010</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>9.0</td>
+<td>10.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-010</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>9.0</td>
+<td>10.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-010</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>9.0</td>
+<td>10.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-010</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>9.0</td>
+<td>10.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-010</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>9.0</td>
+<td>10.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-010</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>9.0</td>
+<td>10.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-011</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>10.0</td>
+<td>11.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-011</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>10.0</td>
+<td>11.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-011</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>10.0</td>
+<td>11.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-011</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>10.0</td>
+<td>11.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-011</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>10.0</td>
+<td>11.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-011</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>10.0</td>
+<td>11.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-011</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>10.0</td>
+<td>11.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-012</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>11.0</td>
+<td>12.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-012</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>11.0</td>
+<td>12.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-012</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>11.0</td>
+<td>12.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-012</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>11.0</td>
+<td>12.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-012</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>11.0</td>
+<td>12.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-012</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>11.0</td>
+<td>12.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-012</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>11.0</td>
+<td>12.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-013</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>12.0</td>
+<td>13.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-013</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>12.0</td>
+<td>13.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-013</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>12.0</td>
+<td>13.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-013</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>12.0</td>
+<td>13.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-013</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>12.0</td>
+<td>13.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-013</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>12.0</td>
+<td>13.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-013</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>12.0</td>
+<td>13.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-014</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>13.0</td>
+<td>14.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-014</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>13.0</td>
+<td>14.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-014</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>13.0</td>
+<td>14.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-014</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>13.0</td>
+<td>14.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-014</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>13.0</td>
+<td>14.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-014</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>13.0</td>
+<td>14.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-014</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>13.0</td>
+<td>14.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-015</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>14.0</td>
+<td>15.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-015</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>14.0</td>
+<td>15.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-015</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>14.0</td>
+<td>15.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-015</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>14.0</td>
+<td>15.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-015</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>14.0</td>
+<td>15.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-015</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>14.0</td>
+<td>15.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-015</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>14.0</td>
+<td>15.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-016</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>15.0</td>
+<td>16.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-016</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>15.0</td>
+<td>16.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-016</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>15.0</td>
+<td>16.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-016</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>15.0</td>
+<td>16.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-016</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>15.0</td>
+<td>16.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-016</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>15.0</td>
+<td>16.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-016</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>15.0</td>
+<td>16.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-017</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>16.0</td>
+<td>17.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-017</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>16.0</td>
+<td>17.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-017</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>16.0</td>
+<td>17.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-017</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>16.0</td>
+<td>17.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-017</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>16.0</td>
+<td>17.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-017</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>16.0</td>
+<td>17.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-017</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>16.0</td>
+<td>17.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-018</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>17.0</td>
+<td>18.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-018</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>17.0</td>
+<td>18.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-018</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>17.0</td>
+<td>18.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-018</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>17.0</td>
+<td>18.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-018</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>17.0</td>
+<td>18.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-018</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>17.0</td>
+<td>18.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-018</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>17.0</td>
+<td>18.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-019</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>18.0</td>
+<td>19.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-019</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>18.0</td>
+<td>19.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-019</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>18.0</td>
+<td>19.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-019</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>18.0</td>
+<td>19.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-019</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>18.0</td>
+<td>19.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-019</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>18.0</td>
+<td>19.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-019</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>18.0</td>
+<td>19.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-A-020</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-A</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>19.0</td>
+<td>20.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-B-020</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-B</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>19.0</td>
+<td>20.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-C-020</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-C</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>19.0</td>
+<td>20.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-D-020</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-D</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>19.0</td>
+<td>20.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-E-020</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-E</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>19.0</td>
+<td>20.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-F-020</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-F</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>19.0</td>
+<td>20.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>SHORT-G-020</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-G</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>19.0</td>
+<td>20.0</td>
+<td>1.0</td>
+</tr>
+<tr style="border-left: 3px solid #219ebc">
+<td>BIG-JOB-001</td>
+<td>compute-node</td>
+<td>MEDIUM</td>
+<td>team-Z</td>
+<td>8.0</td>
+<td>8.0</td>
+<td>20.0</td>
+<td>70.0</td>
+<td>50.0</td>
+</tr>
+</tbody></table>
+  </div>
+
+  
+  
+</div>
+</body>
+</html>

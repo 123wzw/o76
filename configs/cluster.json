@@ -1,0 +1,25 @@
+{
+  "nodes": [
+    {
+      "id": "gpu-node-A",
+      "cpu": 16,
+      "gpu_memory": 80,
+      "type": "gpu-heavy",
+      "count": 2
+    },
+    {
+      "id": "cpu-node-B",
+      "cpu": 64,
+      "gpu_memory": 8,
+      "type": "cpu-heavy",
+      "count": 1
+    },
+    {
+      "id": "balanced-node-C",
+      "cpu": 32,
+      "gpu_memory": 40,
+      "type": "balanced",
+      "count": 1
+    }
+  ]
+}

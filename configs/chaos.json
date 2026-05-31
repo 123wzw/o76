@@ -1,0 +1,20 @@
+{
+  "failures": [
+    {
+      "node_id": "gpu-node-A-0",
+      "failure_time": 20.0,
+      "recover_time": 35.0,
+      "type": "hardware",
+      "description": "GPU node A-0: GPU memory fault, automatic reboot after 15s",
+      "permanent": false
+    },
+    {
+      "node_id": "gpu-node-A-1",
+      "failure_time": 40.0,
+      "recover_time": 50.0,
+      "type": "network",
+      "description": "GPU node A-1: Network switch port flapping, 10s outage",
+      "permanent": false
+    }
+  ]
+}
